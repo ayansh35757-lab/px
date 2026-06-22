@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#091018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PX">
+  <title>PX - Coordinate Graph & Motion Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="px-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="px-icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+  <div class="app-shell">
+    <aside class="brand-panel">
+      <div class="logo-lockup" aria-label="PX Motion Tracker and Detection">
+        <div class="logo-mark">
+          <span class="logo-icon">px</span>
+          <span class="logo-accent"></span>
+        </div>
+        <div class="logo-subtitle">Motion Tracker & Detection</div>
+      </div>
+      <nav class="rail" aria-label="PX tools">
+        <button class="rail-button active" data-view="graph" title="Graph Lab">G</button>
+        <button class="rail-button" data-view="tracker" title="Tracker">T</button>
+        <button class="rail-button" data-view="reports" title="Reports">R</button>
+        <button class="rail-button" data-view="modes" title="Modes">M</button>
+      </nav>
+    </aside>
+
+    <main class="dashboard">
+      <header class="topbar">
+        <div class="mini-logo">px</div>
+        <div class="tabs" aria-label="Main sections">
+          <button class="tab active" data-view="graph">Graph Lab</button>
+          <button class="tab" data-view="tracker">Tracker</button>
+          <button class="tab" data-view="reports">Reports</button>
+          <button class="tab" data-view="modes">Modes</button>
+        </div>
+        <label class="theme-menu">
+          Theme
+          <select id="themeSelect">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="midnight">Midnight</option>
+          </select>
+        </label>
+        <div class="status-pill" id="systemStatus">SYSTEM: READY</div>
+      </header>
+
+      <section class="workspace">
+        <section class="graph-panel view-panel" id="graphView" data-panel="graph">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">LIVE GRAPH AREA</p>
+              <h1>PX Coordinate Studio</h1>
+            </div>
+            <div class="header-actions">
+              <button id="downloadGraph" class="icon-button wide" title="Download graph image">PNG</button>
+              <button id="printPage" class="icon-button wide" title="Print worksheet">PRINT</button>
+              <button id="toggleGraphSize" class="icon-button wide" title="Maximize or minimize graph">MAX</button>
+              <button id="resetView" class="icon-button wide" title="Reset graph position">RESET</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="graphCanvas" width="1200" height="760"></canvas>
+            <div id="cursorReadout" class="cursor-readout">x: 0.00 | y: 0.00</div>
+          </div>
+
+          <section class="calculator-box" aria-label="Graph calculator">
+            <div class="calculator-head">
+              <div>
+                <p class="eyebrow">GRAPH CALCULATOR</p>
+                <h2>Coordinates, Equations, and Range</h2>
+              </div>
+              <div class="header-actions compact">
+                <button id="plotPoints" class="small-button">Plot</button>
+                <button id="drawEquation" class="small-button">Draw</button>
+                <button id="manualMode" class="small-button" aria-pressed="false">Manual</button>
+                <button id="clearGraph" class="small-button">Clear</button>
+              </div>
+            </div>
+
+            <div class="graph-toolbar">
+              <label>
+                Coordinates
+                <textarea id="coordinateInput" spellcheck="false">0,0
+2,3
+4,1
+-3,2</textarea>
+              </label>
+              <label>
+                Equation y =
+                <input id="equationInput" type="text" value="sin(x) * 2" autocomplete="off">
+              </label>
+              <label>
+                X range
+                <input id="rangeInput" type="text" value="-10,10" autocomplete="off">
+              </label>
+            </div>
+          </section>
+
+          <div class="data-strip">
+            <div>
+              <span id="pointCount">0</span>
+              <small>points</small>
+            </div>
+            <div>
+              <span id="manualState">OFF</span>
+              <small>manual plot</small>
+            </div>
+            <div>
+              <span id="lastPoint">none</span>
+              <small>last coordinate</small>
+            </div>
+            <div>
+              <span id="equationState">ready</span>
+              <small>equation</small>
+            </div>
+            <div>
+              <span id="zoomState">100%</span>
+              <small>zoom</small>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="tracker-panel view-panel" id="trackerView" data-panel="tracker">
+            <div class="panel-header tight">
+              <div>
+                <p class="eyebrow">WEBCAM TRACKER</p>
+                <h2>Motion Detection</h2>
+              </div>
+              <span id="cameraBadge" class="badge">OFF</span>
+            </div>
+            <div class="video-stage">
+              <video id="cameraFeed" autoplay playsinline muted></video>
+              <canvas id="motionCanvas" width="640" height="420"></canvas>
+              <div class="scan-line"></div>
+            </div>
+            <div class="tracker-controls">
+              <button id="startCamera">Start</button>
+              <button id="stopCamera">Stop</button>
+              <button id="captureTracker">Capture</button>
+              <label>
+                Sensitivity
+                <input id="sensitivity" type="range" min="12" max="80" value="34">
+              </label>
+            </div>
+            <div class="tracker-readings">
+              <div><span id="motionState">No camera</span><small>state</small></div>
+              <div><span id="pixelReadout">--</span><small>pixel</small></div>
+              <div><span id="motionCoord">--</span><small>coordinate</small></div>
+            </div>
+          </section>
+
+          <section class="log-panel view-panel" id="reportsView" data-panel="reports">
+            <div class="panel-header tight">
+              <div>
+                <p class="eyebrow">DETECTION LOG</p>
+                <h2>Reports</h2>
+              </div>
+              <div class="header-actions compact">
+                <button id="exportLog" class="small-button">Export</button>
+                <button id="clearLog" class="small-button">Clear</button>
+              </div>
+            </div>
+            <ul id="eventLog" class="event-log"></ul>
+          </section>
+
+          <section class="mode-panel view-panel" id="modesView" data-panel="modes">
+            <div class="panel-header tight">
+              <div>
+                <p class="eyebrow">PX MODE CONTROL</p>
+                <h2>Workspace Modes</h2>
+              </div>
+              <span class="badge">ACTIVE</span>
+            </div>
+            <div class="mode-grid">
+              <button class="mode-card" data-mode-action="plot">
+                <strong>Graph Plotter</strong>
+                <span>Send coordinates to the graph area.</span>
+              </button>
+              <button class="mode-card" data-mode-action="manual">
+                <strong>Manual Point</strong>
+                <span>Click directly on the graph to record points.</span>
+              </button>
+              <button class="mode-card" data-mode-action="tracker">
+                <strong>Camera Tracker</strong>
+                <span>Open live motion tracking controls.</span>
+              </button>
+              <button class="mode-card" data-mode-action="print">
+                <strong>Print Sheet</strong>
+                <span>Prepare the graph worksheet for printing.</span>
+              </button>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
